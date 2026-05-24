@@ -1,0 +1,54 @@
+@* File: Components/ThemeToggle.razor *@
+@rendermode InteractiveServer
+@inject IJSRuntime JS
+
+<button @onclick="ToggleTheme" class="theme-toggle-btn">
+    @(isDark ? "☀️ Switch to Light Mode" : "🌙 Switch to Dark Mode")
+</button>
+
+<style>
+    .theme-toggle-btn {
+        background: var(--card-bg, #1e293b);
+        color: var(--text, #f1f5f9);
+        border: 1px solid var(--border, #334155);
+        border-radius: 20px;
+        padding: 0.4rem 1.1rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .theme-toggle-btn:hover {
+        border-color: var(--accent, #14b8a6);
+        color: var(--accent, #14b8a6);
+    }
+</style>
+
+@code {
+    private bool isDark = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var saved = await JS.InvokeAsync<string>("localStorage.getItem", "theme");
+            isDark = saved == "dark";
+            await ApplyTheme();
+            StateHasChanged();
+        }
+    }
+
+    private async Task ToggleTheme()
+    {
+        isDark = !isDark;
+        await ApplyTheme();
+    }
+
+    private async Task ApplyTheme()
+    {
+        var theme = isDark ? "dark" : "light";
+        await JS.InvokeVoidAsync("localStorage.setItem", "theme", theme);
+        await JS.InvokeVoidAsync("eval", $"document.body.className = '{theme}-mode'");
+    }
+}

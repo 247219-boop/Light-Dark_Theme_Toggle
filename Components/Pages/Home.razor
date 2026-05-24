@@ -1,0 +1,136 @@
+﻿@page "/"
+@rendermode InteractiveServer
+@inject IJSRuntime JS
+
+<PageTitle>Theme Toggle</PageTitle>
+
+<div class="home-wrapper">
+
+    <div class="home-hero">
+        <div class="hero-icon">@(isDark ? "🌙" : "☀️")</div>
+        <h1>Light / Dark Mode</h1>
+        <p>Theme persists across page refreshes using localStorage</p>
+    </div>
+
+    <div class="info-grid">
+        <div class="info-item">
+            <span class="info-icon">💾</span>
+            <div>
+                <strong>localStorage</strong>
+                <p>Your theme preference is saved in the browser and loaded on every visit</p>
+            </div>
+        </div>
+        <div class="info-item">
+            <span class="info-icon">🎨</span>
+            <div>
+                <strong>CSS Variables</strong>
+                <p>Switching body class between light-mode and dark-mode cascades styles across the whole app</p>
+            </div>
+        </div>
+        <div class="info-item">
+            <span class="info-icon">⚡</span>
+            <div>
+                <strong>IJSRuntime</strong>
+                <p>Blazor's bridge to JavaScript — used to read and write localStorage</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="current-card">
+        <span class="current-label">Current Theme</span>
+        <span class="current-value @(isDark ? "dark-val" : "light-val")">
+            @(isDark ? "🌙 Dark Mode" : "☀️ Light Mode")
+        </span>
+    </div>
+
+    <div class="toggle-hint">
+        Use the <strong>"Switch to Dark/Light Mode"</strong> button in the top bar to toggle theme
+    </div>
+
+</div>
+
+<style>
+    .home-wrapper {
+        max-width: 540px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        font-family: 'Segoe UI', sans-serif;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .home-hero {
+        background: linear-gradient(135deg, var(--hero-start, #14b8a6), var(--hero-end, #0ea5e9));
+        border-radius: 24px;
+        padding: 2.5rem 2rem;
+        text-align: center;
+        color: white;
+        box-shadow: 0 8px 32px rgba(20,184,166,0.3);
+        transition: background 0.3s;
+    }
+    .hero-icon    { font-size: 3rem; }
+    .home-hero h1 { margin: 0.25rem 0; font-size: 2rem; font-weight: 800; }
+    .home-hero p  { margin: 0; opacity: 0.85; font-size: 0.9rem; }
+
+    .info-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .info-item {
+        background: var(--card-bg, #1e293b);
+        border: 1px solid var(--border, #334155);
+        border-radius: 16px;
+        padding: 1rem 1.25rem;
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        transition: background 0.3s, border-color 0.3s;
+        box-shadow: 0 2px 8px var(--shadow, rgba(0,0,0,0.2));
+    }
+    .info-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: 2px; }
+    .info-item strong { display: block; color: var(--text, #f1f5f9); font-size: 0.95rem; margin-bottom: 0.25rem; }
+    .info-item p { margin: 0; color: var(--text-sub, #64748b); font-size: 0.82rem; }
+
+    .current-card {
+        background: var(--card-bg, #1e293b);
+        border: 1px solid var(--border, #334155);
+        border-radius: 16px;
+        padding: 1.1rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        transition: background 0.3s, border-color 0.3s;
+        box-shadow: 0 2px 8px var(--shadow, rgba(0,0,0,0.2));
+    }
+    .current-label { color: var(--text-sub, #94a3b8); font-size: 0.85rem; font-weight: 600; }
+    .current-value { font-size: 1rem; font-weight: 700; }
+    .dark-val  { color: #38bdf8; }
+    .light-val { color: #14b8a6; }
+
+    .toggle-hint {
+        background: rgba(20,184,166,0.1);
+        border: 1px solid rgba(20,184,166,0.25);
+        border-radius: 12px;
+        padding: 0.85rem 1.25rem;
+        color: var(--accent, #14b8a6);
+        font-size: 0.85rem;
+        text-align: center;
+    }
+</style>
+
+@code {
+    private bool isDark = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var saved = await JS.InvokeAsync<string>("localStorage.getItem", "theme");
+            isDark = saved == "dark";
+            StateHasChanged();
+        }
+    }
+}
